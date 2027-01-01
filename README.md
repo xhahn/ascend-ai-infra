@@ -12,6 +12,20 @@
 2. 到[抽样实验](https://xhahn.github.io/ascend-ai-infra/#w-sampling)，把抽样位置固定在 75%，再把温度从 1 改为 0.5。看看选中的字为何变了。
 3. 跳到[最后一张图](https://xhahn.github.io/ascend-ai-infra/#walk-latency)。三次输出间隔分别为 100、20、20 毫秒。如果要求每次间隔都在 80 毫秒以内，这条回答达标了吗？
 
+## 怎样挑一份真正有用的教材
+
+**[学习资料研究](https://xhahn.github.io/ascend-ai-infra/#research)**　·　[八组优先读物](https://xhahn.github.io/ascend-ai-infra/#field-picks)　·　[九步大纲](https://xhahn.github.io/ascend-ai-infra/#field-outline)　·　[教程最佳实践](https://xhahn.github.io/ascend-ai-infra/#field-design)　·　[按需筛选 56 组资料](https://xhahn.github.io/ascend-ai-infra/#field-library)
+
+先选一个需要作出的判断，再去读能提供证据的章节。资料卡标明原文、阅读位置、适用范围和练习。先独立试一次，再展开自检。研究也提供 [64 页 PDF](https://xhahn.github.io/ascend-ai-infra/AI-Infra-Research.pdf)、[Markdown](AI-Infra-Research.md) 和 [CSV 资料表](https://xhahn.github.io/ascend-ai-infra/AI-Infra-Reading.csv)。
+
+| 只想先试一项 | 打开实验 | 要回答的问题 |
+| --- | --- | --- |
+| 算子正确性 | [故意漏掉掩码](https://xhahn.github.io/ascend-ai-infra/#check-lab) | 两种实现都能输出 5，怎样找出错的那个？ |
+| 训练内存 | [比较两种流水排程](https://xhahn.github.io/ascend-ai-infra/#w-pipeline) | 四段八微批，总时长一样，为什么有一种少存四份激活？ |
+| 推理容量 | [用两份公开长度计算](https://xhahn.github.io/ascend-ai-infra/#workload) · [导入本机 CSV](https://xhahn.github.io/ascend-ai-infra/#length-lab) | 明明平均还余 15 页，为什么有 17 组放不下？ |
+| 性能诊断 | [调出两次故障的记录](https://xhahn.github.io/ascend-ai-infra/#diagnose-lab) | 同样的首个 token 延迟，下一步该查页池还是调度？ |
+| 发版验收 | [零失败的统计范围](https://xhahn.github.io/ascend-ai-infra/#w-zero) | 100 条请求都没有失败，能否承诺长期失败率低于 1%？ |
+
 ## 做一份问答助手的上线评审
 
 团队准备更换昇腾产品问答助手的模型。试用期间，全站 97.2% 的请求成功且按时完成。现在能把更多流量分给新版吗？
@@ -40,17 +54,20 @@
 | 模型更新后怎样重新提供服务，换成图片会怎样 | 12 | [权重与缓存](https://xhahn.github.io/ascend-ai-infra/#walk-versions) · [多模态](https://xhahn.github.io/ascend-ai-infra/#c12-h5) |
 | 七张卡一起等待，该查谁，怎样验证改动 | 13–14 | [八卡时间线](https://xhahn.github.io/ascend-ai-infra/#walk-trace) · [超节点内的任务分配](https://xhahn.github.io/ascend-ai-infra/#w-rack) · [知识库问答](https://xhahn.github.io/ascend-ai-infra/#case-study) |
 
-全书共 15 章，有 70 步分解演示和 29 个参数实验。首页可选系统学习、训练工程或推理工程。六周计划约需 32 小时 25 分钟，含章末练习。项目实战、编程任务和延伸阅读另计。想直接写代码，可以从[实验室](https://xhahn.github.io/ascend-ai-infra/#lab)下载实验包，解压后进入实验目录运行 `python3 first_lab.py`，只用 Python 标准库。
+全书共 15 章，有 70 步分解演示和 34 个参数实验。首页可选系统学习、训练工程或推理工程。六周计划约需 32 小时 25 分钟，含章末练习。项目实战、编程任务、回访练习和延伸阅读另计。想直接写代码，可以从[实验室](https://xhahn.github.io/ascend-ai-infra/#lab)下载实验包，解压后进入实验目录运行 `python3 first_lab.py`，只用 Python 标准库。
 
 ## 怎样保留进度
 
 - 在线阅读无需登录。在章末选择「标记本章完成」。浏览器允许本地存储时，会保存路线、位置、答题、收藏、笔记和评审记录。
+- 每章先做 A，隔几天再做 B。在[练习记录](https://xhahn.github.io/ascend-ai-infra/#mastery)查看独立答对、订正后答对和已读资料。阅读、做题和完成章节分开记录。
 - 共用电脑时，打开[学习记录](https://xhahn.github.io/ascend-ai-infra/#notes)，选择「切换或新建读者」。同一浏览器用户下的本机读者可以互相切换。需要隐私时请使用独立的浏览器用户。
 - 换设备、换网址、转到离线版或清理浏览器数据前，先用「备份进度 .json」。在新环境选择自己的读者后，用「从备份恢复」载入。恢复只替换当前读者的记录。备份里含有私人笔记，请妥善保存。
 - 如果原来在[备用站](https://ascend-a5-ai-infra.nearoatmeal16.chatgpt.site/#notes)阅读，请在那里导出进度。不同网址之间不会自动同步。无痕窗口关闭后，记录可能丢失。
 
 ## 版本与验证
 
-2027 年 1 月 · 项目实践版。[按章节查资料](https://xhahn.github.io/ascend-ai-infra/#bibliography)可以找到 158 个资料页面，包括架构白皮书、软件文档、开源项目和论文。硬件规格用于推算理论上限，例题的时间和请求数据用于演算。解压随书实验后已通过 41 项单元测试，并用 CPU PyTorch 和双进程 Gloo 做过数值对照。尚未在昇腾 950 上编译和运行设备代码，性能、通信与软件支持需在目标环境验证。
+2027 年 1 月 · 学习研究版。[手册原始资料](https://xhahn.github.io/ascend-ai-infra/#bibliography)包含 186 个页面，学习研究另核对了 120 个来源地址，二者有重合。研究覆盖公开课程、论文、测试代码、数据集和昇腾官方文档。硬件规格只用于推算理论上限。解压随书实验后已通过 55 项单元测试，并用 CPU PyTorch、双进程 Gloo 和 C++ 主机程序做过验证。设备编译、HCCL 通信、在线推理和性能采集仍需在配套的昇腾 950 环境实测。
 
-完整包内含交互网页、199 页 PDF、六周大纲、实验代码、资料索引和复核记录。只需要网页时，可[单独保存 index.html](https://github.com/xhahn/ascend-ai-infra/raw/refs/heads/main/index.html)，然后用浏览器打开。
+第 09 章的长度表改编自 Microsoft [Azure Public Dataset](https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/AzureLLMInferenceDataset2023.md)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。去掉时间列，保留长度配对与行序，重新分组计算。28,185 条真实长度用于教学中的假想同时驻留实验，不能拿来推断线上并发或设备性能。作者与出处详见[数据说明](https://xhahn.github.io/ascend-ai-infra/#field-sources)。
+
+完整包内含交互网页、221 页手册 PDF、64 页研究 PDF、六周大纲、研究全文与 CSV、实验代码、资料索引和复核记录。只需要网页时，可[单独保存 index.html](https://github.com/xhahn/ascend-ai-infra/raw/refs/heads/main/index.html)，然后用浏览器打开。
