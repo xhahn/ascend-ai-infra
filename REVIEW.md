@@ -60,6 +60,14 @@
 - **有变化才让图动。** 数据移动、缓冲复用、缓存回退适合逐步看。对比两组数、检查一个等式时，保留可停读、可放大的表格。15 个随图实验都能换条件，纸质版附录 D 另给 15 道纸笔题。
 - **分开记录看过和做过。** 不强制通关。旧版四道改题的作答单独保留，避免把旧答案计为做对新题。浏览器保存进度，换设备或站点需导出和恢复 JSON。实验的临时参数刷新后回到起始值。
 
+## 阅读与实验界面
+
+2027 年 1 月 2 日更新。[首页](https://xhahn.github.io/ascend-ai-infra/)按周或工程方向列出章节。精读模式把补充解释放在页边，小屏可点上标查看。文档模式保留目录，切换排版时尽量保持当前段落的位置。
+
+- [矩阵乘法](https://xhahn.github.io/ascend-ai-infra/#matrix)可切换平面与立体。点一个输出格查看对应的行、列和三次乘法，再到[权重实验](https://xhahn.github.io/ascend-ai-infra/#matrix-lab)对照代码。
+- [Roofline](https://xhahn.github.io/ascend-ai-infra/#w-roof)将芯片与行数配对，直接比较转折点两侧。[KV 分页](https://xhahn.github.io/ascend-ai-infra/#w-kv)从 8192 切换到 8193，[零失败试算](https://xhahn.github.io/ascend-ai-infra/#w-zero)从 298 切换到 299。
+- [学习记录](https://xhahn.github.io/ascend-ai-infra/#notes)按实际作答显示统计。没有记录时可下载笔记模板。有内容后，笔记导出会略过空章。JSON 备份保留完整进度。
+
 ## 怎么复核
 
 [完整离线包](https://xhahn.github.io/ascend-ai-infra/Ascend-A5-Complete.zip)中的《复核记录》列出数值、交互、打印和实验包检查。实验目录的 README.md 区分标准库、CPU、主机 C++ 与设备验证。旧矩阵计时文件若缺少正确性抽检和权重覆盖记录，需要用新版脚本重新采集。此轮没有在昇腾 950 设备上进行性能测量。
