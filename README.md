@@ -1,60 +1,83 @@
-# 昇腾 A5 · AI Infra 学习手册
+<p align="center">
+  <a href="https://xhahn.github.io/ascend-ai-infra/">
+    <picture>
+      <source media="(max-width: 900px) and (prefers-color-scheme: dark)" srcset="./assets/cover-dark-compact.jpg">
+      <source media="(max-width: 900px)" srcset="./assets/cover-light-compact.jpg">
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/cover-dark.jpg">
+      <img src="./assets/cover-light.jpg" width="100%" alt="昇腾 A5 · AI Infra 学习手册｜950PR 与 950DT，6 周，15 章，38 项交互实验">
+    </picture>
+  </a>
+</p>
 
-**[在线阅读](https://xhahn.github.io/ascend-ai-infra/)**　·　[问答助手能上线吗？](https://xhahn.github.io/ascend-ai-infra/#project)　·　[15 张分步图](https://xhahn.github.io/ascend-ai-infra/#tour)　·　[PDF 打印版](https://xhahn.github.io/ascend-ai-infra/Ascend-A5.pdf)　·　[完整离线包](https://xhahn.github.io/ascend-ai-infra/Ascend-A5-Complete.zip)
+<p align="center">
+  <a href="https://xhahn.github.io/ascend-ai-infra/"><strong>在线阅读</strong></a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/#lab">交互实验</a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/Ascend-A5.pdf">PDF</a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/Ascend-A5-Complete.zip">离线包</a>
+</p>
 
-输入「春眠」，屏幕上依次出现「不」「觉」「晓」和句号。这时模型读过几个词元？句号已经显示，为什么缓存里还没有它？
+以昇腾 950PR 和 950DT 为例，从一次[矩阵乘法](https://xhahn.github.io/ascend-ai-infra/#matrix)学到多卡训练和推理服务。入门只需浏览器。
 
-从[第 00 章](https://xhahn.github.io/ascend-ai-infra/#c00)跟踪这条请求，在昇腾 950PR 和 950DT 上理解芯片、算子、训练和服务。全书 15 章，约 32 小时。首页可选六周计划、训练工程或推理工程，正文可切换精读和文档排版。
+## 句号为什么没进缓存？
 
-## 先做一个两分钟实验
+输入「春眠」，让模型再写四个词元（token）。这里每个字或标点算一个词元。
 
-1. [逐项算矩阵乘法](https://xhahn.github.io/ascend-ai-infra/#matrix)。选中左上角的 4，找出相乘的那一行和那一列。
-2. [修改一个权重](https://xhahn.github.io/ascend-ai-infra/#matrix-lab)。把 W 的第 2 行第 1 列从 1 改为 2。为什么两个 4 分别变成 6 和 5？
-3. 点「复原」，再把 W 的第 1 行第 1 列加 1。这次哪一个输出不变？用页面中的纯 Python 或 PyTorch 代码复算。
+<p align="center">
+  <a href="https://xhahn.github.io/ascend-ai-infra/#walk-request">
+    <picture>
+      <source media="(max-width: 900px) and (prefers-reduced-motion: reduce)" srcset="./assets/request-still-compact.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="./assets/request-still.svg">
+      <source media="(max-width: 900px)" srcset="./assets/request-compact.svg">
+      <img src="./assets/request.svg" width="100%" alt="屏幕显示「春眠不觉晓。」共 6 个词元。模型只读入了前 5 个，KV 缓存里还没有句号。">
+    </picture>
+  </a>
+</p>
 
-## 按问题找章节
+每读入一个词元，模型就把它的键（K）和值（V）存进缓存。读到「晓」后，模型生成句号，正好写满四个词元。**句号没有再作为输入送回模型**，所以缓存只写了五个位置。
 
-| 想弄清楚的问题 | 章节 | 可以动手的地方 |
-| --- | --- | --- |
-| 模型怎样把文字变成计算，芯片在等什么 | 00–02 | [矩阵乘法](https://xhahn.github.io/ascend-ai-infra/#matrix) · [950PR 与 950DT](https://xhahn.github.io/ascend-ai-infra/#w-roof) |
-| 数据放不下，怎样分块计算 | 03–04 | [读入、计算与写回](https://xhahn.github.io/ascend-ai-infra/#walk-pipeline) · [分块注意力](https://xhahn.github.io/ascend-ai-infra/#walk-softmax) |
-| 多张卡怎样合作训练，断电后从哪里接着算 | 05–08 | [环形归约](https://xhahn.github.io/ascend-ai-infra/#w-ring) · [恢复训练](https://xhahn.github.io/ascend-ai-infra/#walk-recovery) |
-| 长对话存在哪，怎样让更多人同时使用 | 09–11 | [缓存分页](https://xhahn.github.io/ascend-ai-infra/#walk-paging) · [调度](https://xhahn.github.io/ascend-ai-infra/#w-scheduler) · [投机解码](https://xhahn.github.io/ascend-ai-infra/#walk-speculate) |
-| 模型更新后怎样重新提供服务，换成图片会怎样 | 12 | [权重与缓存](https://xhahn.github.io/ascend-ai-infra/#walk-versions) · [多模态](https://xhahn.github.io/ascend-ai-infra/#c12-h5) |
-| 七张卡一起等待，该查谁，怎样验证改动 | 13–14 | [八卡时间线](https://xhahn.github.io/ascend-ai-infra/#walk-trace) · [超节点内的任务分配](https://xhahn.github.io/ascend-ai-infra/#w-rack) · [知识库问答](https://xhahn.github.io/ascend-ai-infra/#case-study) |
+[逐轮回放](https://xhahn.github.io/ascend-ai-infra/#walk-request) · [试试在「觉」处停止](https://xhahn.github.io/ascend-ai-infra/#try-00)
 
-[全书目录](https://xhahn.github.io/ascend-ai-infra/#chapters)　·　[38 个参数实验](https://xhahn.github.io/ascend-ai-infra/#lab)　·　[术语索引](https://xhahn.github.io/ascend-ai-infra/#lookup)　·　[参考文档](https://xhahn.github.io/ascend-ai-infra/#bibliography)
+## 六周学习路线
 
-## 项目实战
+全程约 32 小时。也可在[章节目录](https://xhahn.github.io/ascend-ai-infra/#chapters)选择「训练工程」或「推理工程」。
 
-全站 97.2% 的请求按时完成。可以把更多流量交给新版问答助手吗？六项任务都可在浏览器中完成，使用教学数据。
+| 章节 | 每周实验 |
+| :--: | :-- |
+| [00‑02](https://xhahn.github.io/ascend-ai-infra/#c00) | **模型与芯片**　用 [Roofline 曲线](https://xhahn.github.io/ascend-ai-infra/#w-roof)比较两款 NPU 的理论性能上限 |
+| [03‑04](https://xhahn.github.io/ascend-ai-infra/#c03) | **算子与访存**　[逐拍回放流水线](https://xhahn.github.io/ascend-ai-infra/#walk-pipeline)，看读入、计算和写回如何重叠 |
+| [05‑07](https://xhahn.github.io/ascend-ai-infra/#c05) | **分布式训练**　[从 32 卡扩到 64 卡](https://xhahn.github.io/ascend-ai-infra/#w-scale)，检查训练用时是否减半 |
+| [08‑10](https://xhahn.github.io/ascend-ai-infra/#c08) | **缓存与调度**　每条请求多预留一个缓存位置，[重算并发上限](https://xhahn.github.io/ascend-ai-infra/#w-kv) |
+| [11‑12](https://xhahn.github.io/ascend-ai-infra/#c11) | **提速与后训练**　看[投机解码](https://xhahn.github.io/ascend-ai-infra/#walk-speculate)如何在拒绝草稿后重新采样 |
+| [13‑14](https://xhahn.github.io/ascend-ai-infra/#c13) | **诊断与上线**　在[八卡时间线](https://xhahn.github.io/ascend-ai-infra/#walk-trace)上找出多花的 8 毫秒 |
 
-| 任务 | 要做的判断 | 深入验证 |
-| --- | --- | --- |
-| [01　模型验证](https://xhahn.github.io/ascend-ai-infra/#project-1) | 算「眠」这一行时，模型有没有偷看后面的「不」？ | [自己补完一层解码器](https://xhahn.github.io/ascend-ai-infra/#block-lab) |
-| [02　算子计时](https://xhahn.github.io/ascend-ai-infra/#project-2) | 每次快 40 微秒，能抵消启动多花的 2 秒吗？ | [检查七组原始计时或导入本机记录](https://xhahn.github.io/ascend-ai-infra/#time-review) |
-| [03　训练扩展](https://xhahn.github.io/ascend-ai-infra/#project-3) | 32 卡扩到 64 卡，哪种情况下交付反而更晚？ | [对比两种扩展方式](https://xhahn.github.io/ascend-ai-infra/#w-scale) · [改变跨框通信次序](https://xhahn.github.io/ascend-ai-infra/#w-crossing) |
-| [04　缓存预算](https://xhahn.github.io/ascend-ai-infra/#project-4) | 每人多预留一个位置，还能同时服务 58 人吗？ | [按页核对容量](https://xhahn.github.io/ascend-ai-infra/#w-kv) |
-| [05　吞吐比较](https://xhahn.github.io/ascend-ai-infra/#project-5) | 每秒多生成 250 个 token，用户得到的达标回答更多吗？ | [切换两种统计口径](https://xhahn.github.io/ascend-ai-infra/#w-intervals) |
-| [06　灰度回退](https://xhahn.github.io/ascend-ai-infra/#project-6) | 该继续试用、扩大流量还是切回旧版？ | [重放四个观察窗](https://xhahn.github.io/ascend-ai-infra/#rollback-lab) |
+**[结课项目](https://xhahn.github.io/ascend-ai-infra/#project)**　全站 97.2% 的请求按时完成，该给新版问答助手更多流量吗？核对六组教学数据，导出[上线评审记录](https://xhahn.github.io/ascend-ai-infra/#project-report)。
 
-[评审记录与空白评审表](https://xhahn.github.io/ascend-ai-infra/#project-report)　·　[实验包和报告模板](https://xhahn.github.io/ascend-ai-infra/#lab)
+## 本地运行
 
-## 学习记录
+解压[离线包](https://xhahn.github.io/ascend-ai-infra/Ascend-A5-Complete.zip)，打开 `Ascend-A5.html` 即可阅读。用 Python 3.9+ 重放「春眠」示例只需标准库。
 
-- 浏览器自动保存阅读位置、路线、答题、收藏和笔记。章末的「标记完成」单独统计。
-- 共用电脑可在[学习记录](https://xhahn.github.io/ascend-ai-infra/#notes)切换或新建读者。同一个浏览器配置下可以相互切换，私密笔记建议使用独立的浏览器配置。
-- 换设备、转到离线版或清除数据前，先点「备份进度 .json」。在新环境选择读者后点「从备份恢复」，只覆盖该读者的当前记录。不同网址之间不会自动同步。
-- 原先使用[备用站](https://ascend-a5-ai-infra.nearoatmeal16.chatgpt.site/#notes)的读者，可以在那里导出备份。
+```bash
+cd Ascend-A5/Ascend-A5-Labs
+python3 first_lab.py
+```
 
-## 选读与复现
+在第二行末尾加上 `--outputs 2` 再运行一次。读到「不」、输出「觉」时，缓存里应有 3 个位置。
 
-**[学习资料研究](https://xhahn.github.io/ascend-ai-infra/#research)**　·　[八组优先读物](https://xhahn.github.io/ascend-ai-infra/#field-picks)　·　[九步大纲](https://xhahn.github.io/ascend-ai-infra/#field-outline)　·　[教程最佳实践](https://xhahn.github.io/ascend-ai-infra/#field-design)　·　[按需筛选 56 组资料](https://xhahn.github.io/ascend-ai-infra/#field-library)
+有昇腾 NPU 的读者还可以实测 [Ascend C 向量加法](https://xhahn.github.io/ascend-ai-infra/#addlab)、[TorchNPU 矩阵乘法](https://xhahn.github.io/ascend-ai-infra/#npulab)和[双卡 HCCL 梯度同步](https://xhahn.github.io/ascend-ai-infra/#ddplab)。
 
-[三视角审读与修订说明](REVIEW.md)　·　[学习研究 PDF](https://xhahn.github.io/ascend-ai-infra/AI-Infra-Research.pdf)　·　[Markdown](AI-Infra-Research.md)　·　[资料表 CSV](AI-Infra-Reading.csv)
+<details>
+<summary>保存进度与更换设备</summary>
 
-完整包含单文件网页、236 页手册、64 页学习研究、六周大纲和实验代码。解压后打开 `Ascend-A5.html`，或进入 `Ascend-A5-Labs`，用 Python 3.9+ 运行 `python3 first_lab.py`。也可[单独下载网页](https://github.com/xhahn/ascend-ai-infra/raw/refs/heads/main/index.html)。
+阅读位置、答题和笔记保存在当前浏览器。共用设备时，可在[学习记录](https://xhahn.github.io/ascend-ai-infra/#notes)切换读者。换设备或转到离线版前，先点「备份进度 .json」，再到新环境选择「从备份恢复」。
 
-初始算例可用纸笔和浏览器复核。实验包通过 65 项单元测试，另有 CPU PyTorch、双进程 Gloo 和主机 C++ 验证。昇腾 950 规格用于推算理论上限，设备编译、HCCL 通信、服务性能需在配套环境实测。
+</details>
 
-第 09 章长度表改编自 Microsoft [Azure Public Dataset](https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/AzureLLMInferenceDataset2023.md)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。去掉时间列，保留 28,185 条请求的长度配对与行序。分组与同时驻留条件为教学设定。[数据来源与改动](https://xhahn.github.io/ascend-ai-infra/#field-sources)
+## 资料与反馈
+
+[56 组资料](https://xhahn.github.io/ascend-ai-infra/#field-library) · [研究报告](AI-Infra-Research.md) · [CSV](AI-Infra-Reading.csv) · [审读](REVIEW.md)
+
+发现算例有误或图解难懂？欢迎[提交 Issue](https://github.com/xhahn/ascend-ai-infra/issues/new) 并附上章节链接。
+
+<details>
+<summary>第 09 章数据来源与许可</summary>
+
+请求长度表改编自 Microsoft [Azure Public Dataset](https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/AzureLLMInferenceDataset2023.md)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。移除时间列，保留 28,185 条请求的输入、输出长度配对及原始行序。分组与同时驻留条件为教学设定。[论文、署名与改动说明](https://xhahn.github.io/ascend-ai-infra/#field-sources)
+
+</details>

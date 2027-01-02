@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 162" width="768" height="162" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">为什么句号已经显示，缓存里却没有它？</title>
+  <desc id="desc">输入「春眠」后，模型依次生成「不」「觉」「晓」「。」。每个字或标点算一个词元。每轮结束时，屏幕有 3、4、5、6 个词元，KV 缓存写入了 2、3、4、5 个位置。句号是最后的输出，没有再作为输入。</desc>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; text-anchor: middle; font-weight: 600 }
+    .plate { fill: #f7f9fd; stroke: #dce4f2 }
+    .label, .glyph, .count { fill: #152744 }
+    .label { font-size: 23px }
+    .paper { fill: #e2eafe }
+    .ink { fill: #2455ca }
+    .glyph { font-size: 32px }
+    .white { fill: #fff }
+    .cache { fill: #d4f2eb }
+    .kv { fill: #006553; font-size: 20px; font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .rule { stroke: #47ac99; stroke-width: 1.6 }
+    .connect { stroke: #47ac99; stroke-width: 2.4 }
+    .empty { stroke: #97a8c0; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4 }
+    .unit { fill: #4b5a73; font-size: 21px; font-weight: 500 }
+    .count { font-size: 28px; font-weight: 700 }
+    .link { stroke: #d8e0ef; stroke-width: 1.5 }
+    .count.k { fill: #006553 }
+    .count.t { fill: #2455ca }
+    @media (prefers-color-scheme: dark) {
+      .plate { fill: #121c2b; stroke: #2b3c55 }
+      .label, .glyph, .count { fill: #eef3ff }
+      .paper { fill: #253859 }
+      .ink { fill: #9fbcff }
+      .white { fill: #101d43 }
+      .cache { fill: #123f39 }
+      .rule, .connect { stroke: #429b8c }
+      .link { stroke: #334966 }
+      .empty { stroke: #7787a4 }
+      .unit { fill: #c4d0e5 }
+      .kv, .count.k { fill: #89e9d2 }
+      .count.t { fill: #a9c6ff }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes first  { 0% {opacity:1} 33% {opacity:0} }
+      @keyframes second { 0% {opacity:0} 33% {opacity:1} 66% {opacity:0} }
+      @keyframes third  { 0% {opacity:0} 66% {opacity:1} 100% {opacity:0} }
+      @keyframes last   { 0% {opacity:0} 100% {opacity:1} }
+      @keyframes grow2  { 0% {opacity:0} 33% {opacity:1} }
+      @keyframes grow3  { 0% {opacity:0} 66% {opacity:1} }
+      .f1 {animation: first 4.8s steps(1,end) both}
+      .f2 {animation: second 4.8s steps(1,end) both}
+      .f3 {animation: third 4.8s steps(1,end) both}
+      .f4 {animation: last 4.8s steps(1,end) both}
+      .g2 {animation: grow2 4.8s steps(1,end) both}
+      .g3 {animation: grow3 4.8s steps(1,end) both}
+    }
+    @media print {g {animation: none !important}}
+  </style>
+  <rect class="plate" x="1" y="1" width="766" height="160" rx="14"/>
+  <text class="label" x="71" y="58">屏幕</text>
+  <text class="label" x="71" y="126">KV 缓存</text>
+  <path class="link" d="M641 28V134"/>
+  <text class="unit" x="720" y="57">个词元</text>
+  <text class="unit" x="720" y="125">个位置</text>
+  <g transform="translate(140 22)"><rect class="paper" width="70" height="56" rx="8"/><text class="glyph" x="35" y="39">春</text><path class="connect" d="M35 56V76"/><rect class="cache" y="76" width="70" height="40" rx="7"/><path class="rule" d="M35 86V106"/><text class="kv" x="18" y="103">K</text><text class="kv" x="52" y="103">V</text></g>
+  <g transform="translate(222 22)"><rect class="paper" width="70" height="56" rx="8"/><text class="glyph" x="35" y="39">眠</text><path class="connect" d="M35 56V76"/><rect class="cache" y="76" width="70" height="40" rx="7"/><path class="rule" d="M35 86V106"/><text class="kv" x="18" y="103">K</text><text class="kv" x="52" y="103">V</text></g>
+  <g class="g2" transform="translate(304 22)"><rect class="paper" width="70" height="56" rx="8"/><text class="glyph" x="35" y="39">不</text><path class="connect" d="M35 56V76"/><rect class="cache" y="76" width="70" height="40" rx="7"/><path class="rule" d="M35 86V106"/><text class="kv" x="18" y="103">K</text><text class="kv" x="52" y="103">V</text></g>
+  <g class="g3" transform="translate(386 22)"><rect class="paper" width="70" height="56" rx="8"/><text class="glyph" x="35" y="39">觉</text><path class="connect" d="M35 56V76"/><rect class="cache" y="76" width="70" height="40" rx="7"/><path class="rule" d="M35 86V106"/><text class="kv" x="18" y="103">K</text><text class="kv" x="52" y="103">V</text></g>
+  <g class="f4" transform="translate(468 22)"><rect class="paper" width="70" height="56" rx="8"/><text class="glyph" x="35" y="39">晓</text><path class="connect" d="M35 56V76"/><rect class="cache" y="76" width="70" height="40" rx="7"/><path class="rule" d="M35 86V106"/><text class="kv" x="18" y="103">K</text><text class="kv" x="52" y="103">V</text></g>
+  <g class="f1" opacity="0">
+    <g transform="translate(304 22)"><rect class="ink" width="70" height="56" rx="8"/><text class="glyph white" x="35" y="39">不</text><rect class="empty" x="1" y="77" width="68" height="38" rx="7"/></g>
+    <text class="count t" x="670" y="60">3</text><text class="count k" x="670" y="128">2</text>
+  </g>
+  <g class="f2" opacity="0">
+    <g transform="translate(386 22)"><rect class="ink" width="70" height="56" rx="8"/><text class="glyph white" x="35" y="39">觉</text><rect class="empty" x="1" y="77" width="68" height="38" rx="7"/></g>
+    <text class="count t" x="670" y="60">4</text><text class="count k" x="670" y="128">3</text>
+  </g>
+  <g class="f3" opacity="0">
+    <g transform="translate(468 22)"><rect class="ink" width="70" height="56" rx="8"/><text class="glyph white" x="35" y="39">晓</text><rect class="empty" x="1" y="77" width="68" height="38" rx="7"/></g>
+    <text class="count t" x="670" y="60">5</text><text class="count k" x="670" y="128">4</text>
+  </g>
+  <g class="f4">
+    <g transform="translate(550 22)"><rect class="ink" width="70" height="56" rx="8"/><text class="glyph white" x="43" y="31">。</text><rect class="empty" x="1" y="77" width="68" height="38" rx="7"/></g>
+    <text class="count t" x="670" y="60">6</text><text class="count k" x="670" y="128">5</text>
+  </g>
+</svg>
