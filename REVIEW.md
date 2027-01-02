@@ -4,7 +4,35 @@
 
 「春」和「眠」在矩阵图里都得到了 4。如果只改权重列的第一项，它们还会相等吗？能在点开结果前作出预测，再解释为什么其中一项不动，就学到了可以带去下一章的东西。
 
-这轮安排了三位 AI 审读者。第一轮各自从同一版手册出发，分别模拟第一次学习、工程验收和教材编辑。第二轮在统一的修订稿上重新做题、改数、跳读。下文按读者会遇到的困难整理判断，附上可以自己重做的例子。角色审读和程序测试能发现逻辑矛盾，学习效果还需要真实读者反馈。
+先前的三视角审读分别从入门、工程验收和教材编写出发。这次沿着 Q、K、V 手算中暴露的问题，把检查范围扩展到全书。以下记录基于 AI 模拟试读与程序复核，实际学习效果仍需读者反馈。
+
+## 逐章试读与推导索引
+
+第 1 章里，「眠」算出 [5, −0.5] 后，这两个数去了哪里？这个问题暴露了全书中三种相似的跳步。**数值缺来源，换了计量范围，或者省掉了两步之间仍然保留的状态。** 三位 AI 审读者各按初学者的视角顺读五章，组装后交换章节，重新核算并切换条件。
+
+下面每行列出一处卡点。可以先想好结果，再点进[分步推导](https://xhahn.github.io/ascend-ai-infra/#derivations)验证。纸版附录 E 列出页码和实验脚本的例名。
+
+| 章 | 初读时容易卡住的地方 | 动手验证 |
+|:--:|---|---|
+| 00 | 训练已经有答案，为什么不会偷看？ | 让模型[把「不」猜成「已」](https://xhahn.github.io/ascend-ai-infra/#calc-shift)。比较同一个位置的训练输入和推理输入。 |
+| 01 | 从注意力的一行输出，怎样走到下一层、下一个字？ | 先算[两次残差](https://xhahn.github.io/ascend-ai-infra/#calc-ffn)。再用两个独立小例子看[位置如何改变点积](https://xhahn.github.io/ascend-ai-infra/#calc-rope)和[三个词表分数怎样变成概率](https://xhahn.github.io/ascend-ai-infra/#calc-logits)。 |
+| 02 | 一次矩阵乘为什么既搬 128 MiB，又只搬 36 MiB？ | [分开数核内输入与主存读写](https://xhahn.github.io/ascend-ai-infra/#calc-reuse)。让权重从主存多读一次，看 950DT 上哪项时间下界更大。 |
+| 03 | 补齐到 64 B，为什么不能照这个长度写回？ | 比较[写回 32、34、64 B](https://xhahn.github.io/ascend-ai-infra/#calc-tail)。末格的 65504 是否变成了 117？另外 15 格属于谁？ |
+| 04 | 漏遮一个位置，为什么输出首项仍然相同？梯度从哪几路传回？ | 先由 [LSE 还原「眠」的权重](https://xhahn.github.io/ascend-ai-infra/#calc-lse)，再[分别固定两条路径](https://xhahn.github.io/ascend-ai-infra/#calc-backgrad)，比较手算和微调验算。 |
+| 05 | 两条路并行，为何一半一半分反而慢？ | [比较三种分流条件](https://xhahn.github.io/ascend-ai-infra/#calc-routes)。把带宽比 1∶3 变成数据量比，再加回上游共用的出口。 |
+| 06 | AdamW 为什么要存两个历史量？ | [把梯度从 −4 改为 −2](https://xhahn.github.io/ascend-ai-infra/#calc-adam)。第一次的权重几乎一样，留到第二步的两个数却不同。 |
+| 07 | 查询没离开本卡，怎样合并另一张卡的注意力？ | [交换接收顺序，再单独漏遮「觉」](https://xhahn.github.io/ascend-ai-infra/#calc-cp)。查全局位置、各块最大分数和两笔加权和。 |
+| 08 | 恢复了同一份权重，又读到同一批样本，更新方向怎么反了？ | [只清空两个矩](https://xhahn.github.io/ascend-ai-infra/#calc-resume)。两次都按第 2 步校正，比较梯度项的符号。 |
+| 09 | 两张块表都合法，为什么回读到了别人的字？ | [向未满的共享页追加两个不同后缀](https://xhahn.github.io/ascend-ai-infra/#calc-cow)，追踪偏移 3 的两次写入。 |
+| 10 | 两段耗时分别排序，丢掉了什么？平均带宽够用，队列为何仍会增长？ | [交换两条请求的计算时间](https://xhahn.github.io/ascend-ai-infra/#calc-rank95)。再把相同的 40 条请求[集中在前半秒](https://xhahn.github.io/ascend-ai-infra/#calc-queue)。 |
+| 11 | 单个权重的误差怎样传到输出？草稿通过率高就一定更快吗？ | [把还原值代回点积](https://xhahn.github.io/ascend-ai-infra/#calc-quant)。再按[第一次拒绝的位置](https://xhahn.github.io/ascend-ai-infra/#calc-spec)数交付量，与验证成本一起算。 |
+| 12 | GRPO 用同一概率比，为什么有时会选未经剪切的那一项？ | [保持比率 1.4，反转优势的符号](https://xhahn.github.io/ascend-ai-infra/#calc-grpo)。先乘后比较，保留负号。 |
+| 13 | 估算 MFU 时，八颗芯片到底乘在哪里？ | [拆开前向、输入梯度和权重梯度](https://xhahn.github.io/ascend-ai-infra/#calc-mfu)。分别改变有效位置和用时，观察分子分母。 |
+| 14 | 每份有 55 个槽位，为什么不能据此承诺每秒完成 45 条？ | [分别试 8、13、14 份副本](https://xhahn.github.io/ascend-ai-infra/#calc-bound)。先查提示 KV 的读取量，再查每条完整请求所需的乘加量。 |
+
+**有些地方只需补一行。** 第 06 章把词表梯度乘回输入，第 08 章写出有效目标的分母，第 14 章区分批量轮次与单序列解码次数。原有的分块选择和容量滑块已经能验证相应结论，继续沿用。
+
+在实验目录运行 `python3 derivation_lab.py` 可列出 20 个例名。运行 `python3 derivation_lab.py resume --all` 对照两种恢复方式，另加 `--json` 可检查未舍入的数值。
 
 ## 哪些意见改变了这本书
 

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://xhahn.github.io/ascend-ai-infra/"><strong>在线阅读</strong></a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/#lab">交互实验</a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/Ascend-A5.pdf">PDF</a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/Ascend-A5-Complete.zip">离线包</a>
+  <a href="https://xhahn.github.io/ascend-ai-infra/"><strong>在线阅读</strong></a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/#derivations">分步推导</a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/#lab">交互实验</a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/Ascend-A5.pdf">PDF</a>&nbsp;·&nbsp;<a href="https://xhahn.github.io/ascend-ai-infra/Ascend-A5-Complete.zip">离线包</a>
 </p>
 
 以昇腾 950PR 和 950DT 为例，从一次[矩阵乘法](https://xhahn.github.io/ascend-ai-infra/#matrix)学到多卡训练和推理服务。入门只需浏览器。
@@ -59,6 +59,8 @@ python3 first_lab.py
 ```
 
 在第二行末尾加上 `--outputs 2` 再运行一次。读到「不」、输出「觉」时，缓存里应有 3 个位置。
+
+想复算[两种恢复方式](https://xhahn.github.io/ascend-ai-infra/#calc-resume)，运行 `python3 derivation_lab.py resume --all`。省略例名和选项可列出全部 20 道题。
 
 有昇腾 NPU 的读者还可以实测 [Ascend C 向量加法](https://xhahn.github.io/ascend-ai-infra/#addlab)、[TorchNPU 矩阵乘法](https://xhahn.github.io/ascend-ai-infra/#npulab)和[双卡 HCCL 梯度同步](https://xhahn.github.io/ascend-ai-infra/#ddplab)。
 
