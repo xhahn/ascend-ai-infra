@@ -4,7 +4,48 @@
 
 「春」和「眠」在矩阵图里都得到了 4。如果只改权重列的第一项，它们还会相等吗？能在点开结果前作出预测，再解释为什么其中一项不动，就学到了可以带去下一章的东西。
 
-先前的三视角审读分别从入门、工程验收和教材编写出发。这次沿着 Q、K、V 手算中暴露的问题，把检查范围扩展到全书。以下记录基于 AI 模拟试读与程序复核，实际学习效果仍需读者反馈。
+## 工程复核　2027 年 1 月 2 日
+
+四个 AI 助手分别核查昇腾硬件、数学推导、系统性能和中英文术语。对照原文后，用独立算式复核了 20 道推导的 55 组条件。以下算例和图解已在浏览器与 CPU 上验证。手册中的算力、带宽上限来自规格，时延推导使用教学模型，本轮未在 NPU 上实测。
+
+### 先把采样温度调到 0.5
+
+[第 01 章](https://xhahn.github.io/ascend-ai-infra/#w-sampling)从同一组原始分数 ln 6、ln 3、0 出发。`temperature`（采样温度 T）控制抽样的随机性。T 大于 0 时，先把分数除以 T，再做 softmax。
+
+| T | 取指数后的份数 | 「不」的概率 | 在 75% 处选中 |
+| --- | --- | --- | --- |
+| 1 | 6、3、1 | 6/10 = 60% | 已 |
+| 0.5 | 36、9、1 | 36/46 ≈ 78.26% | 不 |
+
+[MindIE 3.2.0 的 `/v1/completions`](https://www.hiascend.com/document/detail/zh/mindie/320/mindiellm/llmdev/mindie_llm0029.html) 约定 `temperature=0` 表示贪心选择，这条路径直接取最高分。其他接口要核对各自的取值说明。
+
+[第 12 章](https://xhahn.github.io/ascend-ai-infra/#policy-logprobs)复用这个例子。`logprobs` 可能来自原始分布，也可能来自采样分布。如果两次沿用同一策略，却误将 36/46 除以 6/10，概率比就从 1 变成了 1.304。核对 [vLLM 0.30.0 的采样顺序](https://github.com/vllm-project/vllm/blob/v0.30.0/vllm/v1/sample/sampler.py#L64-L105)时，应先看返回模式和训练算法各自需要哪一种概率。
+
+### 估算昇腾 950 的性能，先核对三组数字
+
+| 看到的数字 | 如何复核 | 依据 |
+| --- | --- | --- |
+| [950DT 最高档的 486 与 547 TFLOP/s](https://xhahn.github.io/ascend-ai-infra/#a5-peaks) | 两者都可以指 BF16。486 是 Cube 峰值，547 是 Cube 和 Vector 的合计峰值。这里用前者估计矩阵乘。[MFU 算例](https://xhahn.github.io/ascend-ai-infra/#calc-mfu)的有效 token 数已是八颗合计，只有分母还要乘 8。 | [昇腾 950 NPU 架构白皮书，表 3-1](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf) |
+| [17.675 与 19.884 μs](https://xhahn.github.io/ascend-ai-infra/#calc-reuse) | 前者假设整片算力可以充分利用。若 36 个等速矩阵核分 64 个输出块，每块由一个核算完，最忙的核至少要算 2 块。此时计算下界又高于权重读两次的搬运下界 17.826 μs。测量时要看分核耗时和主存流量。 | [CANN 3510 架构](https://gitcode.com/cann/asc-devkit/blob/9.3.0/docs/zh/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_3510.md)、[msOpProf 数据字段](https://www.hiascend.com/document/detail/zh/mindstudio/2620/msOT/Operatordevelopmenttools/docs/zh/user_guide/msopprof_performance_data.md) |
+| [23.76245 究竟是什么单位](https://xhahn.github.io/ascend-ai-infra/#hccl-bandwidth) | CANN 社区版 9.3.0-beta.2 的 HCCL Test 样表中，67,108,864 B ÷ 2630.20 μs 约为 25.51474 GB/s，也就是 23.76245 GiB/s。样表的 14 行都符合后者，表头写作 GB/s。实际日志要从字节数和耗时复算。 | [HCCL Test 结果说明](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/930beta2/devaids/hccltool/docs/zh/user_guide/hccl_test/execution.md) |
+
+### 反例也要能验算
+
+- [旋转位置编码](https://xhahn.github.io/ascend-ai-infra/#calc-rope)同时移动 Q、K 时，动画中的箭头和弧线共同旋转。这个例子的夹角在中间帧也保持 90°。
+- [尾块写回](https://xhahn.github.io/ascend-ai-infra/#calc-tail)中，目标只有 34 B。写 32 B 会漏掉最后一个数，计划写 64 B 会越界。演示在越界前停止，不给出虚构的写后结果。可对照 [DataCopyPad 的 UB 到 GM 路径](https://raw.gitcode.com/cann/asc-devkit/raw/9.3.0/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_UBToGM.md)。
+- [服务评估](https://xhahn.github.io/ascend-ai-infra/#goodput)按发起窗口统计。两次输出的到达时刻为 78.3 和 128.3 毫秒时，间隔恰好是 50 毫秒，满足“不超过 50 毫秒”。网页与 Python 按解析后时间戳的十进制值比较，另测刚好高于和低于上限的输入。
+
+[随书术语索引](https://xhahn.github.io/ascend-ai-infra/#lookup)解释了全局内存、两种 UB、词元、首 token 延迟和对数概率。硬件和工具名称可查[昇腾术语表](https://www.hiascend.com/document/detail/zh/Glossary/gls/gls_0001.html)，具体接口以对应发行版为准。
+
+在离线包的 `Ascend-A5/Ascend-A5-Labs` 目录运行以下命令，只需 Python 3.9 或以上版本。
+
+```sh
+python3 first_lab.py --temperature 0.5
+python3 update_lab.py policy
+python3 derivation_lab.py reuse --all
+python3 derivation_lab.py tail --all
+python3 -m unittest test_derivation test_labs test_rollout
+```
 
 ## 逐章试读与推导索引
 
@@ -16,9 +57,9 @@
 |:--:|---|---|
 | 00 | 训练已经有答案，为什么不会偷看？ | 让模型[把「不」猜成「已」](https://xhahn.github.io/ascend-ai-infra/#calc-shift)。比较同一个位置的训练输入和推理输入。 |
 | 01 | 从注意力的一行输出，怎样走到下一层、下一个字？ | 先算[两次残差](https://xhahn.github.io/ascend-ai-infra/#calc-ffn)。再用两个独立小例子看[位置如何改变点积](https://xhahn.github.io/ascend-ai-infra/#calc-rope)和[三个词表分数怎样变成概率](https://xhahn.github.io/ascend-ai-infra/#calc-logits)。 |
-| 02 | 一次矩阵乘为什么既搬 128 MiB，又只搬 36 MiB？ | [分开数核内输入与主存读写](https://xhahn.github.io/ascend-ai-infra/#calc-reuse)。让权重从主存多读一次，看 950DT 上哪项时间下界更大。 |
-| 03 | 补齐到 64 B，为什么不能照这个长度写回？ | 比较[写回 32、34、64 B](https://xhahn.github.io/ascend-ai-infra/#calc-tail)。末格的 65504 是否变成了 117？另外 15 格属于谁？ |
-| 04 | 漏遮一个位置，为什么输出首项仍然相同？梯度从哪几路传回？ | 先由 [LSE 还原「眠」的权重](https://xhahn.github.io/ascend-ai-infra/#calc-lse)，再[分别固定两条路径](https://xhahn.github.io/ascend-ai-infra/#calc-backgrad)，比较手算和微调验算。 |
+| 02 | 一次矩阵乘为什么既搬 128 MiB，又只搬 36 MiB？ | [分开数核内输入与主存读写](https://xhahn.github.io/ascend-ai-infra/#calc-reuse)。让权重多读一次，再比较整片均摊和按块分核的下界。 |
+| 03 | 补齐到 64 B，为什么不能照这个长度写回？ | 比较[写回 32、34、64 B](https://xhahn.github.io/ascend-ai-infra/#calc-tail)。哪次会让末格从 65504 变成 117？哪次必须在写回前停止？ |
+| 04 | 漏遮一个位置，为什么输出首项仍然相同？梯度从哪几路传回？ | 先由 [LSE 还原「眠」的权重](https://xhahn.github.io/ascend-ai-infra/#calc-lse)，再[分别固定两条路径](https://xhahn.github.io/ascend-ai-infra/#calc-backgrad)，用中心差分核对手算梯度。 |
 | 05 | 两条路并行，为何一半一半分反而慢？ | [比较三种分流条件](https://xhahn.github.io/ascend-ai-infra/#calc-routes)。把带宽比 1∶3 变成数据量比，再加回上游共用的出口。 |
 | 06 | AdamW 为什么要存两个历史量？ | [把梯度从 −4 改为 −2](https://xhahn.github.io/ascend-ai-infra/#calc-adam)。第一次的权重几乎一样，留到第二步的两个数却不同。 |
 | 07 | 查询没离开本卡，怎样合并另一张卡的注意力？ | [交换接收顺序，再单独漏遮「觉」](https://xhahn.github.io/ascend-ai-infra/#calc-cp)。查全局位置、各块最大分数和两笔加权和。 |
@@ -26,7 +67,7 @@
 | 09 | 两张块表都合法，为什么回读到了别人的字？ | [向未满的共享页追加两个不同后缀](https://xhahn.github.io/ascend-ai-infra/#calc-cow)，追踪偏移 3 的两次写入。 |
 | 10 | 两段耗时分别排序，丢掉了什么？平均带宽够用，队列为何仍会增长？ | [交换两条请求的计算时间](https://xhahn.github.io/ascend-ai-infra/#calc-rank95)。再把相同的 40 条请求[集中在前半秒](https://xhahn.github.io/ascend-ai-infra/#calc-queue)。 |
 | 11 | 单个权重的误差怎样传到输出？草稿通过率高就一定更快吗？ | [把还原值代回点积](https://xhahn.github.io/ascend-ai-infra/#calc-quant)。再按[第一次拒绝的位置](https://xhahn.github.io/ascend-ai-infra/#calc-spec)数交付量，与验证成本一起算。 |
-| 12 | GRPO 用同一概率比，为什么有时会选未经剪切的那一项？ | [保持比率 1.4，反转优势的符号](https://xhahn.github.io/ascend-ai-infra/#calc-grpo)。先乘后比较，保留负号。 |
+| 12 | GRPO 用同一概率比，为什么有时会选未经裁剪的那一项？ | [保持比率 1.4，反转优势的符号](https://xhahn.github.io/ascend-ai-infra/#calc-grpo)。先乘后比较，保留负号。 |
 | 13 | 估算 MFU 时，八颗芯片到底乘在哪里？ | [拆开前向、输入梯度和权重梯度](https://xhahn.github.io/ascend-ai-infra/#calc-mfu)。分别改变有效位置和用时，观察分子分母。 |
 | 14 | 每份有 55 个槽位，为什么不能据此承诺每秒完成 45 条？ | [分别试 8、13、14 份副本](https://xhahn.github.io/ascend-ai-infra/#calc-bound)。先查提示 KV 的读取量，再查每条完整请求所需的乘加量。 |
 
@@ -72,7 +113,7 @@
 
 ## 第二条线　把昇腾的规格变成可以推翻的判断
 
-**同样减少一半搬运时间，两款芯片的收益相同吗？** 在[第 02 章](https://xhahn.github.io/ascend-ai-infra/#w-bound)取 256 行。按例中的 BF16、最少读写和完全重叠假设，950PR 的计算、搬运下界分别约为 19.88 和 23.59 微秒。搬运时间减半，较大值降至 19.88 微秒。950DT 两项约为 17.67 和 9.44 微秒，较大值仍为 17.67 微秒。接下来值得采集的证据，是实际搬运字节、计算效率与重叠情况。
+**同样减少一半搬运时间，两款芯片的收益相同吗？** 在[第 02 章](https://xhahn.github.io/ascend-ai-infra/#w-bound)取 256 行。取 BF16 Cube 最高档，假设只做必要读写且计算和搬运充分重叠，950PR 的计算、搬运下界分别约为 19.88 和 23.59 微秒。搬运时间减半，较大值降至 19.88 微秒。950DT 两项约为 17.67 和 9.44 微秒，较大值仍为 17.67 微秒。接下来值得采集的证据，是实际搬运字节、计算效率与重叠情况。
 
 - **先看放不放得下。** [第 04 章](https://xhahn.github.io/ascend-ai-infra/#w-ubplan)的示例工作集占一个 AIV 的 225 KiB。再留 32 KiB 缓冲就要 257 KiB，超过给定预算 248 KiB。即使账面容量足够，还需核对临时空间、对齐和实际调度。
 - **再看并行后有没有更快。** [第 13 章](https://xhahn.github.io/ascend-ai-infra/#whole-step)把第 07 章的梯度桶数、跨域流量和共享出口放到同一个时间单位，检验原先预计的 900 毫秒是否还可能成立。

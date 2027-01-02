@@ -60,7 +60,13 @@ python3 first_lab.py
 
 在第二行末尾加上 `--outputs 2` 再运行一次。读到「不」、输出「觉」时，缓存里应有 3 个位置。
 
-想复算[两种恢复方式](https://xhahn.github.io/ascend-ai-infra/#calc-resume)，运行 `python3 derivation_lab.py resume --all`。省略例名和选项可列出全部 20 道题。
+| 改一个条件 | 在实验目录运行 | 观察结果 |
+| --- | --- | --- |
+| [降低采样温度](https://xhahn.github.io/ascend-ai-infra/#w-sampling) | `python3 first_lab.py --temperature 0.5` | 抽样点仍在 75%，「已」变成「不」 |
+| [把输出块分给 36 个矩阵核](https://xhahn.github.io/ascend-ai-infra/#calc-reuse) | `python3 derivation_lab.py reuse --all` | 为什么最忙的核决定计算下界？ |
+| [比较两种恢复方式](https://xhahn.github.io/ascend-ai-infra/#calc-resume) | `python3 derivation_lab.py resume --all` | 同样的权重，下一步为什么不同？ |
+
+运行 `python3 derivation_lab.py` 可列出全部 20 道题。
 
 有昇腾 NPU 的读者还可以实测 [Ascend C 向量加法](https://xhahn.github.io/ascend-ai-infra/#addlab)、[TorchNPU 矩阵乘法](https://xhahn.github.io/ascend-ai-infra/#npulab)和[双卡 HCCL 梯度同步](https://xhahn.github.io/ascend-ai-infra/#ddplab)。
 
@@ -73,7 +79,7 @@ python3 first_lab.py
 
 ## 资料与反馈
 
-[56 组资料](https://xhahn.github.io/ascend-ai-infra/#field-library) · [研究报告](AI-Infra-Research.md) · [CSV](AI-Infra-Reading.csv) · [审读](REVIEW.md)
+[56 组资料](https://xhahn.github.io/ascend-ai-infra/#field-library) · [研究报告](AI-Infra-Research.md) · [CSV](AI-Infra-Reading.csv) · [术语索引](https://xhahn.github.io/ascend-ai-infra/#lookup) · [推导与硬件复核](REVIEW.md)
 
 发现算例有误或图解难懂？欢迎[提交 Issue](https://github.com/xhahn/ascend-ai-infra/issues/new) 并附上章节链接。
 
