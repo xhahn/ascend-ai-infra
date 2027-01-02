@@ -4,6 +4,31 @@
 
 「春」和「眠」在矩阵图里都得到了 4。如果只改权重列的第一项，它们还会相等吗？能在点开结果前作出预测，再解释为什么其中一项不动，就学到了可以带去下一章的东西。
 
+## 连读修订　图前先给条件，图后只解答新问题
+
+三位 AI 审读助手各自通读了 00 至 14 章。一位专查概念第一次出现的地方，一位只沿默认展开的正文读，另一位对照手机和桌面，把每张图停在第一帧。最后分别沿训练和推理两条路线复读，检查跳过某章后还能否独立推下去。
+
+**哪些重复有用？** 同一句「春眠」保留下来。第 00 章问[读过几个位置](https://xhahn.github.io/ascend-ai-infra/#walk-request)，第 01 章算[每个位置多少字节](https://xhahn.github.io/ascend-ai-infra/#c01-h2)，第 09 章按[整页分配](https://xhahn.github.io/ascend-ai-infra/#walk-paging)。后面再用同一次停顿解释[平均间隔](https://xhahn.github.io/ascend-ai-infra/#c10-h1)、[时间线](https://xhahn.github.io/ascend-ai-infra/#c13-h5)和[服务达标](https://xhahn.github.io/ascend-ai-infra/#c14-h3)。每次只把上一次的结论带回来。
+
+**哪些地方让读者停一下？** 先从词表编号查行，再用同一行分别算 Q、K、V。点积怎样变成 1 份和 3 份，保留在[注意力主例](https://xhahn.github.io/ascend-ai-infra/#qkv-mix)。多条梯度路径则放到[可展开的推导](https://xhahn.github.io/ascend-ai-infra/#qkv-backward)，学完第 06 章的反向传播再回看。第 11 章把「每轮平均产出多少个词元」和「验证花多久才合算」分成两道题。
+
+**哪些图该合并？** 第 02 章的部分和与第 03 章的尾块，各用一个位置切换算式与硬件图。第 07 章按同一套进程号换分组。第 13 章保留平面的空卡图，数一数空位更快。换成沿环统计跨框流量时，再把两个机框立起来。
+
+### [八幅硬件图解](https://xhahn.github.io/ascend-ai-infra/#hardware-figures)
+
+| 章 | 动手改一个条件 | 看哪里 |
+|:--:|---|---|
+| 00 | [从封装到计算柜](https://xhahn.github.io/ascend-ai-infra/#atlas-scale)，逐层向外数 | 一块刀片上的 4 个 2P 模组与 8 颗 950DT 怎样对应？ |
+| 02 | [把 70 直接交给向量核](https://xhahn.github.io/ascend-ai-infra/#atlas-core) | 点积的前半段 17 留在哪里？最后省去哪两次主存搬运？ |
+| 03 | [写 32 B 或 64 B](https://xhahn.github.io/ascend-ai-infra/#atlas-tail) | 为什么片上已经算出 117，全局内存里还可能是 65504？ |
+| 04 | [只让 E 经过 GM](https://xhahn.github.io/ascend-ai-infra/#atlas-fa) | 三次交接的哪一次改变了？最终还能得到 [5, −0.5] 吗？ |
+| 05 | [保持第 2 轮，换到跨柜](https://xhahn.github.io/ascend-ai-infra/#atlas-ring) | r2 发给 r3 的值、源端发送量、经过的交换设备，哪一项会变？ |
+| 07 | [选 rank 6，重新分组](https://xhahn.github.io/ascend-ai-infra/#atlas-group) | 梯度同步的伙伴从 14 变成 2。哪两条层内通信边开始跨机？ |
+| 10 | [把解码端换成设备 7](https://xhahn.github.io/ascend-ai-infra/#atlas-pd) | 箭头的起点是整组预填充设备。其余解码设备能否接别的请求？ |
+| 13 | [固定节点，改变环的顺序](https://xhahn.github.io/ascend-ai-infra/#atlas-cut) | 全组仍发送 7,168 MiB，为什么甲到乙能从 896 增至 3,584 MiB？ |
+
+板卡、路径与逐轮播放的构图参考 [Ascend Lab 3D](https://mengchengtang.github.io/ascend-lab-3d/#950-256/comm/allreduce/node?src=R03N01P01)。本书自行绘制模型，按教学数据生成各帧。硬件层次与链路口径见[华为 Atlas 950 SuperPoD 液冷超节点技术白皮书 05 版](https://e.huawei.com/cn/documents/products/computing/6ad5e7d9453242be9b58fb7a2ee6ae44)第 2.3、8.2 节。核间交接对照 [PTO 的 A5 FlashAttention 实现](https://github.com/hw-native-sys/pto-isa/blob/e53aad0ec7ebb6a12b2c8ae19d40be8c1aca52c0/kernels/manual/a5/flash_atten/fa_performance_kernel.cpp#L30-L81)。图中位置按数据流布置，播放速度供观察。真机耗时要用目标设备的执行记录核对。
+
 ## 工程复核　2027 年 1 月 2 日
 
 四个 AI 助手分别核查昇腾硬件、数学推导、系统性能和中英文术语。对照原文后，用独立算式复核了 20 道推导的 55 组条件。以下算例和图解已在浏览器与 CPU 上验证。手册中的算力、带宽上限来自规格，时延推导使用教学模型，本轮未在 NPU 上实测。
